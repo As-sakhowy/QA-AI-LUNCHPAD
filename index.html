@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA-to-AI Launchpad | Career, GPA &amp; 2028 Scholarship Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              obsidian: '#090d16',
+              surface: '#0f1623',
+              card: '#131c2e',
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* Critical fallback styling so layout & dark theme never break even offline */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090d16 !important;
+      color: #f1f5f9 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+    .grid-bg {
+      background-color: #090d16;
+      background-image: radial-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .glass-header {
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e293b;
+    }
+    .panel-surface {
+      background-color: #0f1623;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+    }
+    .panel-inner {
+      background-color: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+    }
+    .font-mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body style="background-color:#090d16; color:#f1f5f9;" class="grid-bg antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Reset Confirmation Modal (Replaces window.confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-amber-400 mb-3">
+        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <h3 class="text-lg font-bold text-white">Reset Launchpad Data?</h3>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed mb-6">
+        This restores default UoPeople CGPA baselines (2.84 / 42 credits), platform statuses, checklists, and scholarship trackers. Export a JSON backup first if you want to keep your changes.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+          Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP STICKY HEADER BAR -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-emerald-500 to-violet-600 p-0.5 shadow-lg">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">QA-to-AI Launchpad</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-code font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              LOCAL SYNC
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Career, GPA, Earning &amp; 2028 Scholarship Command Center</p>
+        </div>
+      </div>
+
+      <!-- Persistence & JSON Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="last-saved-indicator" class="hidden md:inline-block text-[11px] font-mono-code text-slate-400 mr-1">
+          Ready
+        </span>
+        <button id="export-json-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>Export JSON</span>
+        </button>
+
+        <label for="import-json-input" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          <span>Import JSON</span>
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="open-reset-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-800/60 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>Reset Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- MODULE 1: MASTER COUNTDOWN HEADER -->
+    <section aria-label="Master Countdowns" class="panel-surface p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono-code mb-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            MISSION TELEMETRY • NOV 29, 2026 &rarr; JUN 28, 2028
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Critical Milestone Countdowns</h2>
+        </div>
+
+        <!-- Quick Telemetry Summary Badges -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="panel-inner px-3.5 py-2.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">App / Grad CGPA</div>
+            <div id="badge-cgpa" class="text-sm sm:text-base font-mono-code font-bold text-emerald-400">3.20 / 3.31</div>
+          </div>
+          <div class="panel-inner px-3.5 py-2.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Credits Earned</div>
+            <div id="badge-credits" class="text-sm sm:text-base font-mono-code font-bold text-cyan-400">42 / 120</div>
+          </div>
+          <div class="panel-inner px-3.5 py-2.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Earning Active</div>
+            <div id="badge-earning" class="text-sm sm:text-base font-mono-code font-bold text-violet-400">0 / 17</div>
+          </div>
+          <div class="panel-inner px-3.5 py-2.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Perks Claimed</div>
+            <div id="badge-perks" class="text-sm sm:text-base font-mono-code font-bold text-amber-400">0 / 9</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Live Clocks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+        <!-- Clock 1: Scholarship Window -->
+        <div class="panel-inner border-violet-500/30 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-mono-code uppercase tracking-wider text-violet-400 font-semibold">Milestone 01 • Applications Open</span>
+              <h3 class="text-sm sm:text-base font-bold text-white">2028–2030 Scholarship Window (Oct 1, 2027)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-violet-500/10 text-violet-300 border border-violet-500/20">
+              ~84 Credits Target
+            </span>
+          </div>
+          <div id="countdown-scholarship" class="grid grid-cols-4 gap-2 text-center font-mono-code">
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="days" class="text-xl sm:text-2xl font-bold text-white">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Days</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="hours" class="text-xl sm:text-2xl font-bold text-violet-300">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Hours</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="minutes" class="text-xl sm:text-2xl font-bold text-violet-300">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Mins</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="seconds" class="text-xl sm:text-2xl font-bold text-cyan-400">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Secs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clock 2: UoPeople Graduation -->
+        <div class="panel-inner border-emerald-500/30 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-mono-code uppercase tracking-wider text-emerald-400 font-semibold">Milestone 02 • Degree Conferral</span>
+              <h3 class="text-sm sm:text-base font-bold text-white">UoPeople B.Sc. CS Graduation (June 28, 2028)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+              120 Credits Complete
+            </span>
+          </div>
+          <div id="countdown-graduation" class="grid grid-cols-4 gap-2 text-center font-mono-code">
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="days" class="text-xl sm:text-2xl font-bold text-white">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Days</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="hours" class="text-xl sm:text-2xl font-bold text-emerald-300">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Hours</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="minutes" class="text-xl sm:text-2xl font-bold text-emerald-300">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Mins</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg py-2.5">
+              <div data-unit="seconds" class="text-xl sm:text-2xl font-bold text-cyan-400">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Secs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Runway Progress Bar (Nov 29, 2026 -> June 28, 2028) -->
+      <div class="panel-inner p-3.5">
+        <div class="flex flex-wrap items-center justify-between text-xs gap-2 mb-2">
+          <span class="font-medium text-slate-300">Overall Runway Progress (500-Day AI Reliability &rarr; June 28, 2028 Graduation)</span>
+          <span id="runway-percent-text" class="font-mono-code font-semibold text-cyan-400">Calculating...</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="runway-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 2%"></div>
+        </div>
+        <div class="flex justify-between text-[11px] font-mono-code text-slate-400 mt-1.5">
+          <span>Start: Nov 29, 2026</span>
+          <span>App Window: Oct 1, 2027</span>
+          <span>Graduation: Jun 28, 2028</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE QUICK FILTER TABS -->
+    <nav aria-label="Module Navigation" class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button type="button" data-tab="all" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
+        All Modules
+      </button>
+      <button type="button" data-tab="gpa" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">
+        CGPA Simulator
+      </button>
+      <button type="button" data-tab="earning" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">
+        USD Earning Watchlist
+      </button>
+      <button type="button" data-tab="perks" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">
+        Free Student Perks
+      </button>
+      <button type="button" data-tab="scholarships" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">
+        2028 Tiered Scholarships
+      </button>
+    </nav>
+
+    <!-- MODULE 2: UOPEOPLE CGPA SIMULATOR -->
+    <section id="module-gpa" class="module-section panel-surface p-5 sm:p-6 shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">MODULE 02</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">UoPeople CGPA Simulator</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Model how your remaining 78 credits (and optional C/D course retakes) push you past the 3.00 baseline and into the 3.20+ scholarship zone.</p>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 self-start">
+          <button id="gpa-mode-quick-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition cursor-pointer">
+            Quick Target Slider
+          </button>
+          <button id="gpa-mode-term-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+            Term-by-Term Planner
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
+        <!-- Left Controls (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Baseline Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 panel-inner p-3.5">
+            <div>
+              <label for="input-current-cgpa" class="block text-[11px] font-mono-code uppercase text-slate-400 mb-1">Current CGPA</label>
+              <input id="input-current-cgpa" type="number" step="0.01" min="0" max="4" value="2.84" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 font-mono-code text-sm font-bold text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label for="input-completed-credits" class="block text-[11px] font-mono-code uppercase text-slate-400 mb-1">Completed Credits</label>
+              <input id="input-completed-credits" type="number" step="1" min="0" max="120" value="42" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 font-mono-code text-sm font-bold text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono-code uppercase text-slate-400 mb-1">Remaining Credits</label>
+              <div id="display-remaining-credits" class="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 font-mono-code text-sm font-bold text-cyan-400">
+                78 / 120
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE A: Quick Target Slider -->
+          <div id="gpa-quick-panel" class="space-y-4 panel-inner p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="target-gpa-slider" class="text-sm font-semibold text-slate-200">
+                Target Average GPA on Remaining <span id="slider-rem-credits-label" class="text-cyan-400 font-mono-code">78</span> Credits:
+              </label>
+              <span id="target-gpa-value" class="px-3 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-mono-code text-sm font-bold text-cyan-300">
+                3.56 (A-)
+              </span>
+            </div>
+
+            <input id="target-gpa-slider" type="range" min="2.00" max="4.00" step="0.01" value="3.56" class="w-full accent-cyan-400 cursor-pointer" />
+
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-preset-gpa="4.00" class="gpa-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono-code bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                All A (4.00)
+              </button>
+              <button type="button" data-preset-gpa="3.67" class="gpa-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono-code bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                A- Avg (3.67)
+              </button>
+              <button type="button" data-preset-gpa="3.56" class="gpa-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono-code bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-700/60 text-cyan-300 transition cursor-pointer">
+                3.20 App Target (3.56)
+              </button>
+              <button type="button" data-preset-gpa="3.33" class="gpa-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono-code bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                B+ Avg (3.33)
+              </button>
+              <button type="button" data-preset-gpa="3.00" class="gpa-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono-code bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                B Avg (3.00)
+              </button>
+            </div>
+
+            <!-- Course Retake Boost Selector (Properly contained with flex-col sm:flex-row) -->
+            <div class="pt-3 border-t border-slate-800">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <label for="retake-count-select" class="block text-sm font-semibold text-white">UoPeople Course Retake Boost</label>
+                  <p class="text-xs text-slate-400">Replace prior 3-credit C (2.00) courses with A (4.00) in CGPA calculation.</p>
+                </div>
+                <select id="retake-count-select" class="w-full sm:w-auto shrink-0 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono-code text-emerald-300 focus:outline-none focus:border-emerald-500">
+                  <option value="0">0 Retakes (Off)</option>
+                  <option value="1">1 Course Retake (+6 pts)</option>
+                  <option value="2">2 Course Retakes (+12 pts)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE B: Term-by-Term Course Planner -->
+          <div id="gpa-term-panel" class="hidden space-y-3 panel-inner p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Upcoming Terms &amp; Course Grades</h3>
+                <p class="text-xs text-slate-400">First 42 planned credits count toward the Oct 2027 Application Window (~84 total credits).</p>
+              </div>
+              <button id="add-course-row-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                + Add Course
+              </button>
+            </div>
+            <div id="term-courses-list" class="max-h-72 overflow-y-auto pr-1 space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Right Visual Gauge & Projections (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between panel-inner p-5 space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-mono-code uppercase tracking-wider text-slate-400">Scholarship Readiness Gauge</span>
+              <span id="gpa-zone-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Competitive Zone (3.20+)
+              </span>
+            </div>
+
+            <!-- Visual Progress Bar with 3.00 & 3.20 Threshold Markers -->
+            <div class="relative pt-6 pb-2">
+              <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden flex">
+                <div id="gpa-gauge-fill" class="h-full bg-gradient-to-r from-amber-500 via-cyan-400 to-emerald-400 transition-all duration-300" style="width: 60%"></div>
+              </div>
+              <div class="absolute top-0 left-[50%] -translate-x-1/2 flex flex-col items-center">
+                <span class="text-[10px] font-mono-code text-amber-400 font-bold">3.00 Base</span>
+                <div class="w-0.5 h-5 bg-amber-400/80"></div>
+              </div>
+              <div class="absolute top-0 left-[60%] -translate-x-1/2 flex flex-col items-center">
+                <span class="text-[10px] font-mono-code text-emerald-400 font-bold">3.20+</span>
+                <div class="w-0.5 h-5 bg-emerald-400/80"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Projection Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900 border border-violet-500/30 rounded-xl p-3.5">
+              <div class="text-[11px] font-mono-code text-violet-300 uppercase">Oct 2027 App Window</div>
+              <div class="text-xs text-slate-400 mb-1">At ~84 Total Credits</div>
+              <div id="projected-app-cgpa" class="text-2xl font-mono-code font-extrabold text-white">3.20</div>
+              <div id="projected-app-status" class="text-[11px] font-semibold text-emerald-400 mt-1">Competitive Zone (3.20+)</div>
+            </div>
+
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-xl p-3.5">
+              <div class="text-[11px] font-mono-code text-emerald-300 uppercase">June 2028 Graduation</div>
+              <div class="text-xs text-slate-400 mb-1">At 120 Total Credits</div>
+              <div id="projected-grad-cgpa" class="text-2xl font-mono-code font-extrabold text-white">3.31</div>
+              <div id="projected-grad-status" class="text-[11px] font-semibold text-emerald-400 mt-1">Strong Final CGPA</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Strategy Advice -->
+          <div id="gpa-advice-box" class="rounded-xl bg-slate-900 border border-slate-800 p-3 text-xs text-slate-300 leading-relaxed">
+            Averaging <strong class="text-cyan-300 font-mono-code">3.56 (A-)</strong> over your next 42 credits puts you right at <strong class="text-emerald-300 font-mono-code">3.20 CGPA</strong> when Oct 2027 scholarship portals open.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: USD EARNING & PLATFORM WATCHLIST -->
+    <section id="module-earning" class="module-section panel-surface p-5 sm:p-6 shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-violet-500/10 text-violet-300 border border-violet-500/20">MODULE 03</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">USD Earning &amp; Platform Watchlist</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Interactive Kanban/checklist across AI evaluation sites, crowdtesting networks, and remote QA job boards.</p>
+        </div>
+
+        <!-- Status Pipeline Counts -->
+        <div class="flex flex-wrap items-center gap-2 font-mono-code text-xs">
+          <span id="stat-to-apply" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300">To Apply: 17</span>
+          <span id="stat-assessment" class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300">Assessment: 0</span>
+          <span id="stat-active" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">Active: 0</span>
+        </div>
+      </div>
+
+      <!-- Category & Status Filters + Add Platform -->
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 my-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="earning-category-filter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">All Categories (17)</option>
+            <option value="AI Evaluation">AI Evaluation (8)</option>
+            <option value="Crowdtesting">Crowdtesting (5)</option>
+            <option value="Remote Job Boards">Remote Job Boards (4)</option>
+          </select>
+
+          <select id="earning-status-filter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">All Statuses</option>
+            <option value="To Apply">To Apply</option>
+            <option value="Assessment">Assessment</option>
+            <option value="Active">Active</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 md:w-64">
+            <input id="earning-search-input" type="text" placeholder="Search Turing, uTest, Propel..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <button id="toggle-add-platform-btn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition cursor-pointer">
+            + Add Platform
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Custom Platform Form -->
+      <form id="add-platform-form" class="hidden mb-5 panel-inner border-cyan-500/30 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <input id="new-plat-name" type="text" required placeholder="Platform Name (e.g. DataForce)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+        <input id="new-plat-url" type="url" required placeholder="https://..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+        <select id="new-plat-cat" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+          <option value="AI Evaluation">AI Evaluation</option>
+          <option value="Crowdtesting">Crowdtesting</option>
+          <option value="Remote Job Boards">Remote Job Boards</option>
+        </select>
+        <input id="new-plat-focus" type="text" placeholder="Focus / Rate note..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg py-2 transition cursor-pointer">Save</button>
+          <button type="button" id="cancel-add-platform-btn" class="px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg py-2 transition cursor-pointer">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Platform Cards Grid -->
+      <div id="earning-platforms-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- MODULE 4: FREE STUDENT PERKS & CERTIFICATIONS CHECKLIST -->
+    <section id="module-perks" class="module-section panel-surface p-5 sm:p-6 shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-amber-500/10 text-amber-300 border border-amber-500/20">MODULE 04</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Free Student Perks &amp; Certifications Checklist</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Track GitHub Student Pack ($300+ cloud &amp; Copilot Pro), INCO Academy LinkedIn Premium, freeCodeCamp certs, and USD payout rails.</p>
+        </div>
+
+        <div class="w-full md:w-64 panel-inner p-3">
+          <div class="flex justify-between text-xs font-mono-code mb-1.5">
+            <span class="text-slate-400">Unlock Progress</span>
+            <span id="perks-progress-label" class="text-amber-400 font-bold">0 / 9 (0%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="perks-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="perks-checklist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+    </section>
+
+    <!-- MODULE 5: 2028 TIERED SCHOLARSHIP WATCHLIST -->
+    <section id="module-scholarships" class="module-section panel-surface p-5 sm:p-6 shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">MODULE 05</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">2028 Tiered Scholarship Watchlist (Priority + Backup Strategy)</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Filterable cards grouped by priority tier showing stipend, GPA target, application window, decision speed, and readiness checklist.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="scholarship-status-filter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">All Statuses</option>
+            <option value="Target">Target</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Offer">Offer</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Priority Tier Filter Pills -->
+      <div id="scholarship-tier-filters" class="flex flex-wrap items-center gap-2 mt-4">
+        <button type="button" data-tier="ALL" class="sch-tier-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
+          All Tiers (7)
+        </button>
+        <button type="button" data-tier="Tier 1" class="sch-tier-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-950 text-slate-400 border border-slate-800 hover:text-amber-300">
+          Priority Tier 1: Gulf (Tax-Free &amp; Highest Savings)
+        </button>
+        <button type="button" data-tier="Tier 2" class="sch-tier-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-950 text-slate-400 border border-slate-800 hover:text-violet-300">
+          Tier 2: US Direct-Entry CS PhD
+        </button>
+        <button type="button" data-tier="Tier 3" class="sch-tier-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-950 text-slate-400 border border-slate-800 hover:text-emerald-300">
+          Tier 3: Europe &amp; Africa Master's Backups
+        </button>
+      </div>
+
+      <!-- Tier-Grouped Scholarship Cards -->
+      <div id="scholarships-grid" class="space-y-8 mt-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-500 border-t border-slate-900 mt-10">
+    <p>QA-to-AI Launchpad • UoPeople B.Sc. CS &amp; AI Test &amp; Reliability Engineering Command Center • Zero-Build GitHub Pages Single File</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var STORAGE_KEY = 'qa_to_ai_launchpad_v2';
+
+      // Milestone Dates
+      var RUNWAY_START_MS = new Date('2026-11-29T00:00:00Z').getTime();
+      var SCHOLARSHIP_WINDOW_MS = new Date('2027-10-01T00:00:00Z').getTime();
+      var GRADUATION_DATE_MS = new Date('2028-06-28T00:00:00Z').getTime();
+
+      var DEFAULT_STATE = {
+        version: 2,
+        lastUpdated: new Date().toISOString(),
+        gpa: {
+          currentCgpa: 2.84,
+          completedCredits: 42,
+          totalCredits: 120,
+          mode: 'quick',
+          targetFutureGpa: 3.56,
+          retakeCount: 0,
+          courses: [
+            { id: 'c1', term: 'Term 1 (2027)', name: 'CS 3303 Data Structures', credits: 3, grade: 4.00 },
+            { id: 'c2', term: 'Term 1 (2027)', name: 'CS 3305 Web Programming 2', credits: 3, grade: 3.67 },
+            { id: 'c3', term: 'Term 1 (2027)', name: 'MATH 1280 Intro to Statistics', credits: 3, grade: 4.00 },
+            { id: 'c4', term: 'Term 2 (2027)', name: 'CS 3306 Databases 2', credits: 3, grade: 3.67 },
+            { id: 'c5', term: 'Term 2 (2027)', name: 'CS 3307 Operating Systems 2', credits: 3, grade: 3.67 },
+            { id: 'c6', term: 'Term 2 (2027)', name: 'CS 4402 Comparative Programming', credits: 3, grade: 4.00 },
+            { id: 'c7', term: 'Term 3 (2027)', name: 'CS 4407 Data Mining & ML', credits: 3, grade: 4.00 },
+            { id: 'c8', term: 'Term 3 (2027)', name: 'CS 3308 Information Retrieval', credits: 3, grade: 3.67 },
+            { id: 'c9', term: 'Term 3 (2027)', name: 'CS 4403 Software Engineering 2', credits: 3, grade: 4.00 },
+            { id: 'c10', term: 'Term 4 (2027)', name: 'CS 4404 Advanced Networking', credits: 3, grade: 3.67 },
+            { id: 'c11', term: 'Term 4 (2027)', name: 'CS 4405 Mobile Applications', credits: 3, grade: 3.67 },
+            { id: 'c12', term: 'Term 4 (2027)', name: 'CS 4406 Computer Graphics', credits: 3, grade: 3.33 },
+            { id: 'c13', term: 'Term 5 (2027)', name: 'CS 4408 Artificial Intelligence', credits: 3, grade: 4.00 },
+            { id: 'c14', term: 'Term 5 (2027)', name: 'Upper-Level CS Elective 1', credits: 3, grade: 3.67 },
+            { id: 'c15', term: 'Term 6 (2028)', name: 'Upper-Level CS Elective 2', credits: 3, grade: 3.67 },
+            { id: 'c16', term: 'Term 6 (2028)', name: 'Upper-Level CS Elective 3', credits: 3, grade: 3.67 },
+            { id: 'c17', term: 'Term 6 (2028)', name: 'Upper-Level CS Elective 4', credits: 3, grade: 3.67 },
+            { id: 'c18', term: 'Term 6 (2028)', name: 'Upper-Level CS Elective 5', credits: 3, grade: 3.67 },
+            { id: 'c19', term: 'Term 7 (2028)', name: 'Upper-Level CS Elective 6', credits: 3, grade: 4.00 },
+            { id: 'c20', term: 'Term 7 (2028)', name: 'Upper-Level CS Elective 7', credits: 3, grade: 3.67 },
+            { id: 'c21', term: 'Term 7 (2028)', name: 'Upper-Level CS Elective 8', credits: 3, grade: 3.67 },
+            { id: 'c22', term: 'Term 7 (2028)', name: 'Upper-Level CS Elective 9', credits: 3, grade: 3.67 },
+            { id: 'c23', term: 'Term 8 (2028)', name: 'Upper-Level CS Elective 10', credits: 3, grade: 4.00 },
+            { id: 'c24', term: 'Term 8 (2028)', name: 'Upper-Level CS Elective 11', credits: 3, grade: 3.67 },
+            { id: 'c25', term: 'Term 8 (2028)', name: 'Upper-Level CS Elective 12', credits: 3, grade: 3.67 },
+            { id: 'c26', term: 'Term 8 (2028)', name: 'CS Capstone / Final Elective', credits: 3, grade: 4.00 }
+          ]
+        },
+        platforms: [
+          // AI Evaluation (8)
+          { id: 'p-turing', name: 'Turing', url: 'https://www.turing.com', category: 'AI Evaluation', status: 'To Apply', focus: 'LLM Python/JS/TS Evaluators & AI Code Trainers • USD/hr', notes: 'Highlight Playwright, TypeScript & API debugging skills.' },
+          { id: 'p-micro1', name: 'Micro1', url: 'https://www.micro1.ai', category: 'AI Evaluation', status: 'To Apply', focus: 'AI Data & Software Engineering Evaluators • AI Vetting', notes: 'Complete AI technical interview for QA/JS evaluation track.' },
+          { id: 'p-mindrift', name: 'Mindrift', url: 'https://mindrift.ai', category: 'AI Evaluation', status: 'To Apply', focus: 'AI Tutors & Coding/Logic Evaluators • Open to Nigeria', notes: 'Target Coding & Technical QA rubric assessment tracks.' },
+          { id: 'p-invisible', name: 'Invisible Agency', url: 'https://www.invisible.co', category: 'AI Evaluation', status: 'To Apply', focus: 'AI Training & Technical Reasoning Specialists', notes: 'Strong fit for adversarial prompt testing & rubric grading.' },
+          { id: 'p-toloka', name: 'Toloka', url: 'https://toloka.ai', category: 'AI Evaluation', status: 'To Apply', focus: 'AI Data Labeling & Model Evaluation • Flexible tasks', notes: 'Good flexible micro-task backup stream.' },
+          { id: 'p-soulai', name: 'Soul AI', url: 'https://www.soulhq.ai', category: 'AI Evaluation', status: 'To Apply', focus: 'Code & STEM AI Trainers • Recruits in Africa', notes: 'Emphasize UoPeople CS coursework + 3+ yrs QA experience.' },
+          { id: 'p-telus', name: 'Telus International AI', url: 'https://www.telusdigital.com/careers/ai-community', category: 'AI Evaluation', status: 'To Apply', focus: 'Search, Ads & AI Response Evaluators • Nigeria roles', notes: 'Check Nigeria-specific rater & technical evaluator openings.' },
+          { id: 'p-crowdgen', name: 'Appen (CrowdGen)', url: 'https://crowdgen.com', category: 'AI Evaluation', status: 'To Apply', focus: 'AI Data & Technical Evaluation • Payoneer/AirTM', notes: 'Connect Payoneer payout method during onboarding.' },
+          // Crowdtesting (5)
+          { id: 'p-utest', name: 'uTest', url: 'https://www.utest.com', category: 'Crowdtesting', status: 'To Apply', focus: 'Functional, Exploratory, API & Localization QA', notes: 'Top starter pick. Pass uTest Academy sandbox for paid cycles.' },
+          { id: 'p-testlio', name: 'Testlio', url: 'https://testlio.com', category: 'Crowdtesting', status: 'To Apply', focus: 'Networked Manual & Automated QA Cycles • Hourly/Cycle', notes: 'Higher hourly rates; showcase Playwright & mobile/web QA.' },
+          { id: 'p-testio', name: 'Test.io', url: 'https://test.io', category: 'Crowdtesting', status: 'To Apply', focus: 'Crowdtesting Web/Mobile • Payout per approved bug', notes: 'Critical functional bugs earn high payouts.' },
+          { id: 'p-testbirds', name: 'Testbirds', url: 'https://www.testbirds.com', category: 'Crowdtesting', status: 'To Apply', focus: 'Usability & Functional Testing • EU crowdtesting', notes: 'Complete initial entry test report carefully.' },
+          { id: 'p-gat', name: 'Global App Testing (GAT)', url: 'https://www.globalapptesting.com', category: 'Crowdtesting', status: 'To Apply', focus: 'Exploratory & Test-Case Execution • Fast turnaround', notes: 'Great for weekend test cycles.' },
+          // Remote Job Boards (4)
+          { id: 'p-propel', name: 'Propel', url: 'https://www.withpropel.com', category: 'Remote Job Boards', status: 'To Apply', focus: 'African Tech Talent -> European/Global Remote Roles', notes: 'Join QA/DevOps community & verify profile.' },
+          { id: 'p-andela', name: 'Andela', url: 'https://www.andela.com', category: 'Remote Job Boards', status: 'To Apply', focus: 'Mid/Senior QA Automation Engineers • Long-term USD', notes: 'Take Playwright/TypeScript technical assessment.' },
+          { id: 'p-wellfound', name: 'Wellfound', url: 'https://wellfound.com', category: 'Remote Job Boards', status: 'To Apply', focus: 'Remote Startup QA & AI Testing Roles (EMEA/Global)', notes: 'Filter by Remote + Worldwide/EMEA; message founders directly.' },
+          { id: 'p-himalayas', name: 'Himalayas', url: 'https://himalayas.app', category: 'Remote Job Boards', status: 'To Apply', focus: 'Remote-First Tech Jobs • Filterable by Nigeria/UTC+1', notes: 'Set job alerts for QA Automation, SDET, and AI Evaluation.' }
+        ],
+        perks: [
+          {
+            id: 'perk-payout',
+            title: 'USD Payout Rails Setup (Grey / Geegpay / Payoneer)',
+            category: 'Finance & Payouts',
+            value: 'Essential USD Infra',
+            completed: false,
+            url: 'https://grey.co',
+            secondaryLinks: [
+              { label: 'Grey', url: 'https://grey.co' },
+              { label: 'Geegpay', url: 'https://geegpay.africa' },
+              { label: 'Payoneer', url: 'https://www.payoneer.com' }
+            ],
+            steps: 'Verify Nigerian NIN/Passport on Grey or Geegpay for virtual US ACH routing numbers, plus Payoneer for crowdtesting payouts.'
+          },
+          {
+            id: 'perk-gh-pack',
+            title: 'GitHub Student Developer Pack Core',
+            category: 'Student Verification',
+            value: '$300+ Bundle',
+            completed: false,
+            url: 'https://education.github.com/pack',
+            steps: 'Download dated Enrollment Verification Letter from UoPeople Portal. Apply with your @my.uopeople.edu email; open manual ticket if auto-check fails.'
+          },
+          {
+            id: 'perk-copilot',
+            title: 'GitHub Copilot Pro (Free via Student Pack)',
+            category: 'AI Dev Tools',
+            value: '$100/yr Saved',
+            completed: false,
+            url: 'https://github.com/settings/copilot',
+            steps: 'Once Student Pack is approved, activate free Copilot Pro in GitHub Settings to accelerate Playwright, k6, and Promptfoo test authoring.'
+          },
+          {
+            id: 'perk-azure',
+            title: 'Microsoft Azure $100 Student Credit',
+            category: 'Cloud Infra',
+            value: '$100 Credit (No Card)',
+            completed: false,
+            url: 'https://azure.microsoft.com/en-us/free/students/',
+            steps: 'Sign in with UoPeople student credentials (no credit card required) to host test environments and LLM evaluation endpoints.'
+          },
+          {
+            id: 'perk-do',
+            title: 'DigitalOcean $200 Cloud Credit',
+            category: 'Cloud Infra',
+            value: '$200 Credit (1 Yr)',
+            completed: false,
+            url: 'https://education.github.com/pack',
+            steps: 'Redeem Student Pack promo code on DigitalOcean to run Dockerized k6 load-testing benchmarks, Grafana dashboards, and Allure reports.'
+          },
+          {
+            id: 'perk-gh-cert',
+            title: 'GitHub Foundations Certification Voucher',
+            category: 'Certification',
+            value: '$99 Exam Free',
+            completed: false,
+            url: 'https://education.github.com/pack',
+            steps: 'Claim the free certification voucher inside GitHub Education benefits to validate CI/CD & GitHub Actions mastery.'
+          },
+          {
+            id: 'perk-inco',
+            title: 'INCO Academy Green Digital Certificate -> LinkedIn Premium',
+            category: 'Career & Networking',
+            value: 'Free LinkedIn Premium',
+            completed: false,
+            url: 'https://www.inco-group.co',
+            steps: 'Complete the free 5-week INCO Academy Green Digital Skills course to unlock a free LinkedIn Premium voucher for direct recruiter outreach.'
+          },
+          {
+            id: 'perk-fcc-qa',
+            title: 'freeCodeCamp Quality Assurance Certification',
+            category: 'Certification',
+            value: 'Free Verified Cert',
+            completed: false,
+            url: 'https://www.freecodecamp.org/learn/quality-assurance/',
+            steps: 'Complete Chai assertions, Node/Express testing, and 5 QA projects to add a verifiable credential to your CV & LinkedIn.'
+          },
+          {
+            id: 'perk-fcc-sec',
+            title: 'freeCodeCamp Information Security Certification',
+            category: 'Certification',
+            value: 'Free Verified Cert',
+            completed: false,
+            url: 'https://www.freecodecamp.org/learn/information-security/',
+            steps: 'Complete HelmetJS security & penetration testing Python projects to reinforce Phase 4 DevSecOps & OWASP readiness.'
+          }
+        ],
+        scholarships: [
+          {
+            id: 'sch-mbzuai',
+            tier: 'Tier 1',
+            name: 'MBZUAI MSc / Direct PhD (UAE)',
+            regionLabel: 'Abu Dhabi, UAE',
+            type: 'Priority Tier 1 • Tax-Free Research Fellowship',
+            stipend: 'AED 15,500–18,000/mo (~$4,220+ USD, 0% tax) + flights/insurance',
+            gpaTarget: '3.00–3.20+ CGPA',
+            deadline: 'Sep–Dec 2027',
+            decisionSpeed: 'Jan–Mar 2028',
+            status: 'Target',
+            url: 'https://mbzuai.ac.ae',
+            checklist: 'Highest net savings MSc/PhD. Prep for MBZUAI online math/programming screening exam and secure 2 strong recommendation letters.'
+          },
+          {
+            id: 'sch-kaust',
+            tier: 'Tier 1',
+            name: 'KAUST M.S. / Direct PhD (Saudi Arabia)',
+            regionLabel: 'Thuwal, Saudi Arabia',
+            type: 'Priority Tier 1 • Tax-Free Research Fellowship',
+            stipend: '$20,000–$30,000/yr (0% tax) + 100% free housing',
+            gpaTarget: '3.00–3.20+ CGPA',
+            deadline: 'Oct 2027–Jan 2028 (Rolling — fast decisions!)',
+            decisionSpeed: 'Rolling (4–8 weeks)',
+            status: 'Target',
+            url: 'https://admissions.kaust.edu.sa',
+            checklist: 'Apply early in Oct 2027 for rolling review. Highlight Phase 5 LLM Reliability Benchmark repo & Zenodo technical report.'
+          },
+          {
+            id: 'sch-hbku',
+            tier: 'Tier 1',
+            name: 'HBKU M.S. / PhD (Qatar)',
+            regionLabel: 'Doha, Qatar',
+            type: 'Priority Tier 1 • Fully Funded MSc / PhD',
+            stipend: 'Full tuition + monthly stipend + housing',
+            gpaTarget: '3.00+ CGPA',
+            deadline: 'Oct 2027–Feb 2028',
+            decisionSpeed: 'Mar–Apr 2028',
+            status: 'Target',
+            url: 'https://www.hbku.edu.qa',
+            checklist: 'Verify UoPeople English Medium of Instruction waiver; align SoP with QCRI (Qatar Computing Research Institute) AI safety & systems labs.'
+          },
+          {
+            id: 'sch-us-phd',
+            tier: 'Tier 2',
+            name: 'US Funded CS PhDs (RA/TA Fellowship)',
+            regionLabel: 'United States (R1 Research Universities)',
+            type: 'Tier 2 • Direct-Entry CS PhD Straight from B.Sc.',
+            stipend: '$28,000–$45,000/yr + full tuition waiver & health insurance',
+            gpaTarget: '3.10–3.25+ CGPA',
+            deadline: 'Nov–Dec 2027',
+            decisionSpeed: 'Feb–Apr 2028',
+            status: 'Target',
+            url: 'https://csrankings.org',
+            checklist: 'Cold-email Software Engineering, AI Safety & Systems professors in Sep–Oct 2027 with your arXiv/Zenodo LLM evaluation benchmark paper.'
+          },
+          {
+            id: 'sch-erasmus',
+            tier: 'Tier 3',
+            name: 'Erasmus Mundus (SECCLO / EMAI / EMILDAI)',
+            regionLabel: 'Multi-Country Europe (FI, SE, ES, IT, IE, FR)',
+            type: 'Tier 3 • Europe Joint MSc Backup',
+            stipend: '€1,400/mo tax-free + full tuition',
+            gpaTarget: '3.00–3.20+ CGPA',
+            deadline: 'Oct–Dec 2027',
+            decisionSpeed: 'Mar–Apr 2028',
+            status: 'Target',
+            url: 'https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en',
+            checklist: 'Request UoPeople Medium of Instruction letter (English waiver) + highlight k6 & DevSecOps pipelines in SECCLO/EMILDAI motivation letters.'
+          },
+          {
+            id: 'sch-sisgp',
+            tier: 'Tier 3',
+            name: 'Swedish Institute (SISGP)',
+            regionLabel: 'Sweden (KTH, Chalmers, Uppsala, Lund)',
+            type: 'Tier 3 • Work-Experience-First MSc Backup',
+            stipend: 'SEK 12,000/mo + tuition (prioritizes work experience)',
+            gpaTarget: 'Holistic (3,000+ hrs work exp)',
+            deadline: 'Feb 2028',
+            decisionSpeed: 'Apr 2028',
+            status: 'Target',
+            url: 'https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/',
+            checklist: 'Submit Swedish MSc university choices on UniversityAdmissions.se by Jan 2028; document 3,000+ QA engineering hours & leadership.'
+          },
+          {
+            id: 'sch-uk-africa',
+            tier: 'Tier 3',
+            name: 'Chevening / Commonwealth Shared (UK) & CMU-Africa (Rwanda)',
+            regionLabel: 'United Kingdom & Kigali, Rwanda',
+            type: 'Tier 3 • UK & Africa Master\'s Backups',
+            stipend: 'Full tuition + living stipend',
+            gpaTarget: '2:1 / 3.00+ (work exp weighted)',
+            deadline: 'Aug–Dec 2027',
+            decisionSpeed: 'Feb–May 2028',
+            status: 'Target',
+            url: 'https://www.africa.engineering.cmu.edu',
+            checklist: 'Chevening opens Aug–Nov 2027 (needs 2+ yrs work exp); CMU-Africa offers generous financial aid for African AI/Engineering talent.'
+          }
+        ]
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return cloneDefault();
+          var base = cloneDefault();
+          return {
+            version: 2,
+            lastUpdated: parsed.lastUpdated || base.lastUpdated,
+            gpa: Object.assign({}, base.gpa, parsed.gpa || {}),
+            platforms: Array.isArray(parsed.platforms) && parsed.platforms.length ? parsed.platforms : base.platforms,
+            perks: Array.isArray(parsed.perks) && parsed.perks.length ? parsed.perks : base.perks,
+            scholarships: Array.isArray(parsed.scholarships) && parsed.scholarships.length ? parsed.scholarships : base.scholarships
+          };
+        } catch (err) {
+          return cloneDefault();
+        }
+      }
+
+      var appState = loadState();
+
+      function saveState(silent) {
+        try {
+          appState.lastUpdated = new Date().toISOString();
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          var indicator = document.getElementById('last-saved-indicator');
+          if (indicator) {
+            var now = new Date();
+            indicator.textContent = 'Saved ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          }
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+        if (!silent) {
+          updateSummaryBadges();
+        }
+      }
+
+      function showToast(message, type) {
+        var container = document.getElementById('toast-container');
+        if (!container) return;
+        var toast = document.createElement('div');
+        var isErr = type === 'error';
+        toast.className = 'pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ' +
+          (isErr ? 'bg-rose-950 border-rose-500/50 text-rose-200' : 'bg-slate-900 border-cyan-500/50 text-cyan-200');
+        toast.innerHTML = '<span class="w-2 h-2 rounded-full ' + (isErr ? 'bg-rose-400' : 'bg-cyan-400') + '"></span><span>' + escapeHtml(message) + '</span>';
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // ==========================================
+      // MODULE 1: LIVE COUNTDOWNS & RUNWAY BAR
+      // ==========================================
+      function formatDuration(ms) {
+        if (ms <= 0) return { days: '0', hours: '00', minutes: '00', seconds: '00' };
+        var totalSec = Math.floor(ms / 1000);
+        var days = Math.floor(totalSec / 86400);
+        var hours = Math.floor((totalSec % 86400) / 3600);
+        var minutes = Math.floor((totalSec % 3600) / 60);
+        var seconds = totalSec % 60;
+        return {
+          days: String(days),
+          hours: String(hours).padStart(2, '0'),
+          minutes: String(minutes).padStart(2, '0'),
+          seconds: String(seconds).padStart(2, '0')
+        };
+      }
+
+      function updateClockDom(containerId, diffMs) {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        var parts = formatDuration(diffMs);
+        var d = el.querySelector('[data-unit="days"]');
+        var h = el.querySelector('[data-unit="hours"]');
+        var m = el.querySelector('[data-unit="minutes"]');
+        var s = el.querySelector('[data-unit="seconds"]');
+        if (d) d.textContent = parts.days;
+        if (h) h.textContent = parts.hours;
+        if (m) m.textContent = parts.minutes;
+        if (s) s.textContent = parts.seconds;
+      }
+
+      function tickCountdowns() {
+        var now = Date.now();
+        updateClockDom('countdown-scholarship', SCHOLARSHIP_WINDOW_MS - now);
+        updateClockDom('countdown-graduation', GRADUATION_DATE_MS - now);
+
+        var totalSpan = GRADUATION_DATE_MS - RUNWAY_START_MS;
+        var elapsed = Math.max(0, now - RUNWAY_START_MS);
+        var pct = Math.min(100, Math.max(0, (elapsed / totalSpan) * 100));
+        var elapsedDays = Math.floor(elapsed / 86400000);
+        var totalDays = Math.floor(totalSpan / 86400000);
+        var remainingDays = Math.max(0, totalDays - elapsedDays);
+
+        var bar = document.getElementById('runway-progress-bar');
+        var txt = document.getElementById('runway-percent-text');
+        if (bar) bar.style.width = pct.toFixed(1) + '%';
+        if (txt) {
+          txt.textContent = pct.toFixed(1) + '% Complete • ' + elapsedDays + 'd Elapsed / ' + remainingDays + 'd Remaining';
+        }
+      }
+
+      // ==========================================
+      // MODULE 2: UOPEOPLE CGPA SIMULATOR
+      // ==========================================
+      function getLetterLabel(gpa) {
+        if (gpa >= 3.90) return 'A';
+        if (gpa >= 3.55) return 'A-';
+        if (gpa >= 3.20) return 'B+';
+        if (gpa >= 2.90) return 'B';
+        if (gpa >= 2.55) return 'B-';
+        return 'C+';
+      }
+
+      function calculateGpaMetrics() {
+        var currentCgpa = Math.min(4, Math.max(0, parseFloat(appState.gpa.currentCgpa) || 2.84));
+        var completedCredits = Math.min(120, Math.max(0, parseInt(appState.gpa.completedCredits, 10) || 42));
+        var totalCredits = 120;
+        var remainingCredits = Math.max(0, totalCredits - completedCredits);
+        var retakeCount = Math.min(2, Math.max(0, parseInt(appState.gpa.retakeCount, 10) || 0));
+
+        // Each 3-credit C (2.0) replaced with A (4.0) adds +6.0 quality points without adding new total credits
+        var retakeBonusPoints = retakeCount * 3 * 2.0;
+        var baseQualityPoints = (currentCgpa * completedCredits) + retakeBonusPoints;
+
+        var appWindowAdditionalCredits = Math.min(42, remainingCredits);
+        var appWindowTotalCredits = completedCredits + appWindowAdditionalCredits;
+
+        var appWindowCgpa = currentCgpa;
+        var gradCgpa = currentCgpa;
+
+        if (appState.gpa.mode === 'term') {
+          var courses = appState.gpa.courses || [];
+          var accCredits = 0;
+          var accPoints = 0;
+          var appPoints = 0;
+          var appCredsCounted = 0;
+
+          for (var i = 0; i < courses.length; i++) {
+            var c = courses[i];
+            var cred = Math.max(1, parseFloat(c.credits) || 3);
+            var gr = Math.min(4, Math.max(0, parseFloat(c.grade) || 0));
+            accCredits += cred;
+            accPoints += cred * gr;
+
+            if (appCredsCounted < appWindowAdditionalCredits) {
+              var take = Math.min(cred, appWindowAdditionalCredits - appCredsCounted);
+              appPoints += take * gr;
+              appCredsCounted += take;
+            }
+          }
+
+          var denomApp = completedCredits + appCredsCounted;
+          appWindowCgpa = denomApp > 0 ? Math.min(4.0, (baseQualityPoints + appPoints) / denomApp) : currentCgpa;
+
+          var denomGrad = completedCredits + accCredits;
+          gradCgpa = denomGrad > 0 ? Math.min(4.0, (baseQualityPoints + accPoints) / denomGrad) : currentCgpa;
+        } else {
+          var targetFuture = Math.min(4, Math.max(0, parseFloat(appState.gpa.targetFutureGpa) || 3.56));
+          appWindowCgpa = appWindowTotalCredits > 0
+            ? Math.min(4.0, (baseQualityPoints + (targetFuture * appWindowAdditionalCredits)) / appWindowTotalCredits)
+            : currentCgpa;
+          gradCgpa = totalCredits > 0
+            ? Math.min(4.0, (baseQualityPoints + (targetFuture * remainingCredits)) / totalCredits)
+            : currentCgpa;
+        }
+
+        return {
+          currentCgpa: currentCgpa,
+          completedCredits: completedCredits,
+          remainingCredits: remainingCredits,
+          appWindowTotalCredits: appWindowTotalCredits,
+          appWindowCgpa: appWindowCgpa,
+          gradCgpa: gradCgpa
+        };
+      }
+
+      function renderTermCourses() {
+        var list = document.getElementById('term-courses-list');
+        if (!list) return;
+        var courses = appState.gpa.courses || [];
+        var gradeOptions = [
+          { val: 4.00, label: 'A (4.00)' },
+          { val: 3.67, label: 'A- (3.67)' },
+          { val: 3.33, label: 'B+ (3.33)' },
+          { val: 3.00, label: 'B (3.00)' },
+          { val: 2.67, label: 'B- (2.67)' },
+          { val: 2.00, label: 'C (2.00)' }
+        ];
+
+        var html = '';
+        for (var i = 0; i < courses.length; i++) {
+          var c = courses[i];
+          var optsHtml = '';
+          for (var j = 0; j < gradeOptions.length; j++) {
+            var opt = gradeOptions[j];
+            var sel = Math.abs(c.grade - opt.val) < 0.02 ? ' selected' : '';
+            optsHtml += '<option value="' + opt.val.toFixed(2) + '"' + sel + '>' + opt.label + '</option>';
+          }
+          html += '<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg p-2">' +
+            '<input type="text" data-course-id="' + escapeHtml(c.id) + '" data-field="name" value="' + escapeHtml(c.name) + '" class="course-edit-input flex-1 min-w-[140px] bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-500" />' +
+            '<input type="number" min="1" max="6" data-course-id="' + escapeHtml(c.id) + '" data-field="credits" value="' + escapeHtml(c.credits) + '" class="course-edit-input w-14 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono-code text-center text-cyan-300 focus:outline-none focus:border-cyan-500" title="Credits" />' +
+            '<select data-course-id="' + escapeHtml(c.id) + '" data-field="grade" class="course-edit-input bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono-code text-emerald-300 focus:outline-none focus:border-cyan-500">' + optsHtml + '</select>' +
+            '<button type="button" data-remove-course="' + escapeHtml(c.id) + '" class="px-2 py-1 rounded text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-950/50 transition cursor-pointer" title="Remove course">&times;</button>' +
+            '</div>';
+        }
+        list.innerHTML = html;
+      }
+
+      function renderGpaSimulator() {
+        var m = calculateGpaMetrics();
+        var remDisplay = document.getElementById('display-remaining-credits');
+        if (remDisplay) remDisplay.textContent = m.remainingCredits + ' / 120';
+
+        var remLabel = document.getElementById('slider-rem-credits-label');
+        if (remLabel) remLabel.textContent = String(m.remainingCredits);
+
+        var slider = document.getElementById('target-gpa-slider');
+        if (slider) slider.value = Number(appState.gpa.targetFutureGpa).toFixed(2);
+
+        var targetVal = document.getElementById('target-gpa-value');
+        if (targetVal) {
+          var tf = Number(appState.gpa.targetFutureGpa);
+          targetVal.textContent = tf.toFixed(2) + ' (' + getLetterLabel(tf) + ')';
+        }
+
+        var retakeSelect = document.getElementById('retake-count-select');
+        if (retakeSelect) retakeSelect.value = String(appState.gpa.retakeCount || 0);
+
+        // Toggle Mode Panels
+        var quickBtn = document.getElementById('gpa-mode-quick-btn');
+        var termBtn = document.getElementById('gpa-mode-term-btn');
+        var quickPanel = document.getElementById('gpa-quick-panel');
+        var termPanel = document.getElementById('gpa-term-panel');
+
+        if (appState.gpa.mode === 'term') {
+          if (quickBtn) quickBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+          if (termBtn) termBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition cursor-pointer';
+          if (quickPanel) quickPanel.classList.add('hidden');
+          if (termPanel) termPanel.classList.remove('hidden');
+          renderTermCourses();
+        } else {
+          if (quickBtn) quickBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition cursor-pointer';
+          if (termBtn) termBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+          if (quickPanel) quickPanel.classList.remove('hidden');
+          if (termPanel) termPanel.classList.add('hidden');
+        }
+
+        // Update Projected Readouts
+        var appCgpaEl = document.getElementById('projected-app-cgpa');
+        var appStatusEl = document.getElementById('projected-app-status');
+        var gradCgpaEl = document.getElementById('projected-grad-cgpa');
+        var gradStatusEl = document.getElementById('projected-grad-status');
+        var zoneBadgeEl = document.getElementById('gpa-zone-badge');
+        var gaugeFillEl = document.getElementById('gpa-gauge-fill');
+        var adviceEl = document.getElementById('gpa-advice-box');
+
+        if (appCgpaEl) appCgpaEl.textContent = m.appWindowCgpa.toFixed(2);
+        if (gradCgpaEl) gradCgpaEl.textContent = m.gradCgpa.toFixed(2);
+
+        // Gauge scaled from 2.00 (0%) to 4.00 (100%) -> 3.00 = 50%, 3.20 = 60%
+        var gaugePct = Math.min(100, Math.max(0, ((m.appWindowCgpa - 2.0) / 2.0) * 100));
+        if (gaugeFillEl) gaugeFillEl.style.width = gaugePct.toFixed(1) + '%';
+
+        if (m.appWindowCgpa >= 3.20) {
+          if (zoneBadgeEl) {
+            zoneBadgeEl.textContent = 'Competitive Zone (3.20+)';
+            zoneBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          }
+          if (appStatusEl) {
+            appStatusEl.textContent = 'Clears 3.20+ Competitive Target';
+            appStatusEl.className = 'text-[11px] font-semibold text-emerald-400 mt-1';
+          }
+        } else if (m.appWindowCgpa >= 3.00) {
+          if (zoneBadgeEl) {
+            zoneBadgeEl.textContent = 'Baseline Cleared (3.00+)';
+            zoneBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+          }
+          if (appStatusEl) {
+            appStatusEl.textContent = 'Hits 3.00 Baseline (Push for 3.20+)';
+            appStatusEl.className = 'text-[11px] font-semibold text-cyan-400 mt-1';
+          }
+        } else {
+          if (zoneBadgeEl) {
+            zoneBadgeEl.textContent = 'Below 3.00 Baseline';
+            zoneBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          }
+          if (appStatusEl) {
+            appStatusEl.textContent = 'Raise grades or add 1–2 retakes';
+            appStatusEl.className = 'text-[11px] font-semibold text-amber-400 mt-1';
+          }
+        }
+
+        if (gradStatusEl) {
+          if (m.gradCgpa >= 3.20) {
+            gradStatusEl.textContent = 'Strong Final CGPA (3.20+)';
+            gradStatusEl.className = 'text-[11px] font-semibold text-emerald-400 mt-1';
+          } else if (m.gradCgpa >= 3.00) {
+            gradStatusEl.textContent = 'Clears 3.00 Graduation Min';
+            gradStatusEl.className = 'text-[11px] font-semibold text-cyan-400 mt-1';
+          } else {
+            gradStatusEl.textContent = 'Needs higher upper-CS grades';
+            gradStatusEl.className = 'text-[11px] font-semibold text-amber-400 mt-1';
+          }
+        }
+
+        if (adviceEl) {
+          var retakeNote = appState.gpa.retakeCount > 0
+            ? ' Includes <strong class="text-emerald-300 font-mono-code">' + appState.gpa.retakeCount + ' retake(s)</strong> replacing C grades with A.'
+            : '';
+          adviceEl.innerHTML = 'Projected <strong class="text-white font-mono-code">' + m.appWindowCgpa.toFixed(2) + ' CGPA</strong> at ~' + m.appWindowTotalCredits + ' credits by Oct 2027, finishing at <strong class="text-cyan-300 font-mono-code">' + m.gradCgpa.toFixed(2) + ' CGPA</strong> upon completing all 120 credits.' + retakeNote;
+        }
+      }
+
+      // ==========================================
+      // MODULE 3: USD EARNING & PLATFORM WATCHLIST
+      // ==========================================
+      function renderEarningPlatforms() {
+        var grid = document.getElementById('earning-platforms-grid');
+        if (!grid) return;
+
+        var catFilter = document.getElementById('earning-category-filter').value;
+        var statusFilter = document.getElementById('earning-status-filter').value;
+        var query = (document.getElementById('earning-search-input').value || '').toLowerCase().trim();
+
+        var toApplyCount = 0;
+        var assessmentCount = 0;
+        var activeCount = 0;
+        for (var i = 0; i < appState.platforms.length; i++) {
+          var st = appState.platforms[i].status;
+          if (st === 'To Apply') toApplyCount++;
+          else if (st === 'Assessment') assessmentCount++;
+          else if (st === 'Active') activeCount++;
+        }
+
+        document.getElementById('stat-to-apply').textContent = 'To Apply: ' + toApplyCount;
+        document.getElementById('stat-assessment').textContent = 'Assessment: ' + assessmentCount;
+        document.getElementById('stat-active').textContent = 'Active: ' + activeCount;
+
+        var filtered = appState.platforms.filter(function (p) {
+          var matchCat = catFilter === 'ALL' || p.category === catFilter;
+          var matchStatus = statusFilter === 'ALL' || p.status === statusFilter;
+          var matchQuery = !query ||
+            p.name.toLowerCase().indexOf(query) !== -1 ||
+            p.focus.toLowerCase().indexOf(query) !== -1 ||
+            (p.notes && p.notes.toLowerCase().indexOf(query) !== -1);
+          return matchCat && matchStatus && matchQuery;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400 panel-inner">No platforms match your current filter.</div>';
+          return;
+        }
+
+        var html = '';
+        for (var k = 0; k < filtered.length; k++) {
+          var plat = filtered[k];
+          var badgeClass = plat.status === 'Active'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : plat.status === 'Assessment'
+              ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+              : 'bg-slate-800 text-slate-300 border-slate-700';
+
+          var catBadge = plat.category === 'AI Evaluation'
+            ? 'bg-violet-500/10 text-violet-300 border-violet-500/20'
+            : plat.category === 'Crowdtesting'
+              ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20'
+              : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20';
+
+          html += '<div class="panel-inner hover:border-slate-700 p-4 flex flex-col justify-between gap-3 transition">' +
+            '<div>' +
+              '<div class="flex items-start justify-between gap-2 mb-2">' +
+                '<div>' +
+                  '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono-code border ' + catBadge + ' mb-1">' + escapeHtml(plat.category) + '</span>' +
+                  '<h3 class="text-base font-bold text-white">' +
+                    '<a href="' + escapeHtml(plat.url) + '" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition inline-flex items-center gap-1">' +
+                      '<span>' + escapeHtml(plat.name) + '</span>' +
+                      '<svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>' +
+                    '</a>' +
+                  '</h3>' +
+                '</div>' +
+                '<select data-platform-id="' + escapeHtml(plat.id) + '" class="platform-status-select rounded-lg px-2.5 py-1 text-xs font-mono-code font-semibold border cursor-pointer focus:outline-none ' + badgeClass + '">' +
+                  '<option value="To Apply"' + (plat.status === 'To Apply' ? ' selected' : '') + '>To Apply</option>' +
+                  '<option value="Assessment"' + (plat.status === 'Assessment' ? ' selected' : '') + '>Assessment</option>' +
+                  '<option value="Active"' + (plat.status === 'Active' ? ' selected' : '') + '>Active</option>' +
+                '</select>' +
+              '</div>' +
+              '<p class="text-xs text-slate-300 leading-relaxed mb-3">' + escapeHtml(plat.focus) + '</p>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[10px] font-mono-code uppercase text-slate-500 mb-1">Action / Application Notes</label>' +
+              '<textarea data-platform-note-id="' + escapeHtml(plat.id) + '" rows="2" placeholder="Add status notes, referral link, or test dates..." class="platform-note-input w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500 resize-none">' + escapeHtml(plat.notes || '') + '</textarea>' +
+            '</div>' +
+          '</div>';
+        }
+        grid.innerHTML = html;
+      }
+
+      // ==========================================
+      // MODULE 4: FREE STUDENT PERKS CHECKLIST
+      // ==========================================
+      function renderPerksChecklist() {
+        var grid = document.getElementById('perks-checklist-grid');
+        if (!grid) return;
+
+        var total = appState.perks.length;
+        var done = 0;
+        for (var i = 0; i < total; i++) {
+          if (appState.perks[i].completed) done++;
+        }
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('perks-progress-label').textContent = done + ' / ' + total + ' (' + pct + '%)';
+        document.getElementById('perks-progress-bar').style.width = pct + '%';
+
+        var html = '';
+        for (var j = 0; j < total; j++) {
+          var perk = appState.perks[j];
+          var extraLinksHtml = '';
+          if (perk.secondaryLinks && perk.secondaryLinks.length) {
+            extraLinksHtml += '<div class="flex flex-wrap gap-1.5 mt-2">';
+            for (var s = 0; s < perk.secondaryLinks.length; s++) {
+              var link = perk.secondaryLinks[s];
+              extraLinksHtml += '<a href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono-code text-cyan-300 transition">' + escapeHtml(link.label) + ' &nearr;</a>';
+            }
+            extraLinksHtml += '</div>';
+          }
+
+          html += '<div class="rounded-xl border p-4 transition ' + (perk.completed ? 'bg-emerald-950/20 border-emerald-500/30' : 'panel-inner') + '">' +
+            '<div class="flex items-start gap-3">' +
+              '<input id="chk-' + escapeHtml(perk.id) + '" data-perk-id="' + escapeHtml(perk.id) + '" type="checkbox"' + (perk.completed ? ' checked' : '') + ' class="perk-checkbox mt-1 w-4 h-4 rounded border-slate-600 text-emerald-500 bg-slate-900 cursor-pointer" />' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
+                  '<span class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400">' + escapeHtml(perk.category) + '</span>' +
+                  '<span class="px-2 py-0.5 rounded text-[11px] font-mono-code font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">' + escapeHtml(perk.value) + '</span>' +
+                '</div>' +
+                '<label for="chk-' + escapeHtml(perk.id) + '" class="block text-sm font-bold cursor-pointer ' + (perk.completed ? 'line-through text-slate-400' : 'text-white') + '">' + escapeHtml(perk.title) + '</label>' +
+                '<p class="text-xs text-slate-400 mt-1.5 leading-relaxed">' + escapeHtml(perk.steps) + '</p>' +
+                extraLinksHtml +
+                '<div class="mt-3 flex items-center justify-between">' +
+                  '<a href="' + escapeHtml(perk.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition">' +
+                    '<span>Open Portal</span>' +
+                    '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>' +
+                  '</a>' +
+                  '<span class="text-[11px] font-mono-code ' + (perk.completed ? 'text-emerald-400' : 'text-slate-500') + '">' + (perk.completed ? 'CLAIMED' : 'PENDING') + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }
+        grid.innerHTML = html;
+      }
+
+      // ==========================================
+      // MODULE 5: 2028 TIERED SCHOLARSHIP WATCHLIST
+      // ==========================================
+      var activeScholarshipTierFilter = 'ALL';
+
+      function renderScholarships() {
+        var container = document.getElementById('scholarships-grid');
+        if (!container) return;
+
+        var statusFilter = document.getElementById('scholarship-status-filter').value;
+
+        var filtered = appState.scholarships.filter(function (s) {
+          var matchTier = activeScholarshipTierFilter === 'ALL' || s.tier === activeScholarshipTierFilter;
+          var matchStatus = statusFilter === 'ALL' || s.status === statusFilter;
+          return matchTier && matchStatus;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="text-center py-8 text-sm text-slate-400 panel-inner">No scholarships match your current tier or status filter.</div>';
+          return;
+        }
+
+        var tierGroups = [
+          {
+            key: 'Tier 1',
+            heading: 'Priority Tier 1 (Gulf — Tax-Free & Highest Savings)',
+            subtitle: '0% income tax, free housing/flights, and fast rolling or Q1 decisions',
+            accentBorder: 'border-amber-500/30',
+            pillClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+          },
+          {
+            key: 'Tier 2',
+            heading: 'Tier 2 (US Direct-Entry CS PhD — Straight from B.Sc.)',
+            subtitle: 'Direct entry from 4-year UoPeople B.Sc. with full tuition waiver + RA/TA living stipend',
+            accentBorder: 'border-violet-500/30',
+            pillClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30'
+          },
+          {
+            key: 'Tier 3',
+            heading: "Tier 3 (Europe & Africa Master's Backups)",
+            subtitle: 'Holistic admissions rewarding 3+ years QA experience, DevSecOps & leadership',
+            accentBorder: 'border-emerald-500/30',
+            pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          }
+        ];
+
+        var outerHtml = '';
+        for (var g = 0; g < tierGroups.length; g++) {
+          var group = tierGroups[g];
+          var items = filtered.filter(function (s) { return s.tier === group.key; });
+          if (items.length === 0) continue;
+
+          var cardsHtml = '';
+          for (var idx = 0; idx < items.length; idx++) {
+            var sch = items[idx];
+            var statusStyle = sch.status === 'Offer'
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              : sch.status === 'Submitted'
+                ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
+                : sch.status === 'In Progress'
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                  : 'bg-slate-800 text-slate-300 border-slate-700';
+
+            var isFast = (sch.deadline + ' ' + sch.decisionSpeed).toLowerCase().indexOf('rolling') !== -1;
+
+            cardsHtml += '<div class="panel-inner hover:border-slate-700 p-5 flex flex-col justify-between gap-4 transition">' +
+              '<div>' +
+                '<div class="flex flex-wrap items-start justify-between gap-2 mb-2">' +
+                  '<div>' +
+                    '<div class="flex flex-wrap items-center gap-2 mb-1">' +
+                      '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code border ' + group.pillClass + '">' + escapeHtml(sch.tier) + '</span>' +
+                      '<span class="text-xs text-slate-400 font-medium">' + escapeHtml(sch.regionLabel) + '</span>' +
+                    '</div>' +
+                    '<h4 class="text-base sm:text-lg font-bold text-white">' +
+                      '<a href="' + escapeHtml(sch.url) + '" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition inline-flex items-center gap-1.5">' +
+                        '<span>' + escapeHtml(sch.name) + '</span>' +
+                        '<svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>' +
+                      '</a>' +
+                    '</h4>' +
+                  '</div>' +
+                  '<select data-scholarship-id="' + escapeHtml(sch.id) + '" class="scholarship-status-select rounded-lg px-2.5 py-1 text-xs font-mono-code font-semibold border cursor-pointer focus:outline-none ' + statusStyle + '">' +
+                    '<option value="Target"' + (sch.status === 'Target' ? ' selected' : '') + '>Target</option>' +
+                    '<option value="In Progress"' + (sch.status === 'In Progress' ? ' selected' : '') + '>In Progress</option>' +
+                    '<option value="Submitted"' + (sch.status === 'Submitted' ? ' selected' : '') + '>Submitted</option>' +
+                    '<option value="Offer"' + (sch.status === 'Offer' ? ' selected' : '') + '>Offer</option>' +
+                  '</select>' +
+                '</div>' +
+
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mt-3">' +
+                  '<div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">' +
+                    '<span class="block text-[10px] font-mono-code uppercase text-slate-500 mb-0.5">Stipend &amp; Benefits</span>' +
+                    '<span class="font-semibold text-emerald-300 leading-snug block">' + escapeHtml(sch.stipend) + '</span>' +
+                  '</div>' +
+                  '<div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">' +
+                    '<span class="block text-[10px] font-mono-code uppercase text-slate-500 mb-0.5">GPA Target</span>' +
+                    '<span class="font-semibold text-cyan-300 leading-snug block">' + escapeHtml(sch.gpaTarget) + '</span>' +
+                  '</div>' +
+                  '<div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">' +
+                    '<span class="block text-[10px] font-mono-code uppercase text-slate-500 mb-0.5">Application Window</span>' +
+                    '<span class="font-mono-code font-semibold text-slate-200">' + escapeHtml(sch.deadline) + '</span>' +
+                  '</div>' +
+                  '<div class="bg-slate-900 border ' + (isFast ? 'border-amber-500/30' : 'border-slate-800') + ' rounded-lg p-2.5">' +
+                    '<span class="block text-[10px] font-mono-code uppercase text-slate-500 mb-0.5">Expected Decision Speed</span>' +
+                    '<span class="font-mono-code font-semibold ' + (isFast ? 'text-amber-300' : 'text-violet-300') + '">' + escapeHtml(sch.decisionSpeed) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="pt-2 border-t border-slate-800">' +
+                '<label class="block text-[10px] font-mono-code uppercase text-slate-500 mb-1">Dossier &amp; Action Checklist</label>' +
+                '<textarea data-scholarship-note-id="' + escapeHtml(sch.id) + '" rows="2" class="scholarship-note-input w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-cyan-500 resize-none">' + escapeHtml(sch.checklist || '') + '</textarea>' +
+              '</div>' +
+            '</div>';
+          }
+
+          outerHtml += '<div class="space-y-3">' +
+            '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b ' + group.accentBorder + '">' +
+              '<div>' +
+                '<h3 class="text-sm sm:text-base font-bold text-white">' + escapeHtml(group.heading) + '</h3>' +
+                '<p class="text-xs text-slate-400">' + escapeHtml(group.subtitle) + '</p>' +
+              '</div>' +
+              '<span class="self-start sm:self-center px-2.5 py-1 rounded-lg text-[11px] font-mono-code border ' + group.pillClass + '">' +
+                items.length + (items.length === 1 ? ' Program' : ' Programs') +
+              '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' + cardsHtml + '</div>' +
+          '</div>';
+        }
+
+        container.innerHTML = outerHtml;
+      }
+
+      // Update Header Telemetry Summary Badges
+      function updateSummaryBadges() {
+        var m = calculateGpaMetrics();
+        var cgpaBadge = document.getElementById('badge-cgpa');
+        var credBadge = document.getElementById('badge-credits');
+        var earnBadge = document.getElementById('badge-earning');
+        var perkBadge = document.getElementById('badge-perks');
+
+        if (cgpaBadge) cgpaBadge.textContent = m.appWindowCgpa.toFixed(2) + ' / ' + m.gradCgpa.toFixed(2);
+        if (credBadge) credBadge.textContent = m.completedCredits + ' / 120';
+
+        var activePlats = appState.platforms.filter(function (p) { return p.status === 'Active'; }).length;
+        if (earnBadge) earnBadge.textContent = activePlats + ' / ' + appState.platforms.length;
+
+        var claimedPerks = appState.perks.filter(function (p) { return p.completed; }).length;
+        if (perkBadge) perkBadge.textContent = claimedPerks + ' / ' + appState.perks.length;
+      }
+
+      // ==========================================
+      // EVENT LISTENERS
+      // ==========================================
+      function bindEvents() {
+        // Module Tabs
+        var tabBtns = document.querySelectorAll('.tab-btn');
+        for (var t = 0; t < tabBtns.length; t++) {
+          tabBtns[t].addEventListener('click', function () {
+            var target = this.getAttribute('data-tab');
+            for (var b = 0; b < tabBtns.length; b++) {
+              tabBtns[b].className = 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200';
+            }
+            this.className = 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+
+            var sections = document.querySelectorAll('.module-section');
+            for (var s = 0; s < sections.length; s++) {
+              if (target === 'all' || sections[s].id === 'module-' + target) {
+                sections[s].classList.remove('hidden');
+              } else {
+                sections[s].classList.add('hidden');
+              }
+            }
+          });
+        }
+
+        // GPA Simulator Controls
+        var currentCgpaInput = document.getElementById('input-current-cgpa');
+        var completedCreditsInput = document.getElementById('input-completed-credits');
+        currentCgpaInput.value = appState.gpa.currentCgpa;
+        completedCreditsInput.value = appState.gpa.completedCredits;
+
+        currentCgpaInput.addEventListener('input', function (e) {
+          appState.gpa.currentCgpa = parseFloat(e.target.value) || 0;
+          renderGpaSimulator();
+          saveState();
+        });
+
+        completedCreditsInput.addEventListener('input', function (e) {
+          appState.gpa.completedCredits = parseInt(e.target.value, 10) || 0;
+          renderGpaSimulator();
+          saveState();
+        });
+
+        document.getElementById('gpa-mode-quick-btn').addEventListener('click', function () {
+          appState.gpa.mode = 'quick';
+          renderGpaSimulator();
+          saveState();
+        });
+
+        document.getElementById('gpa-mode-term-btn').addEventListener('click', function () {
+          appState.gpa.mode = 'term';
+          renderGpaSimulator();
+          saveState();
+        });
+
+        document.getElementById('target-gpa-slider').addEventListener('input', function (e) {
+          appState.gpa.targetFutureGpa = parseFloat(e.target.value);
+          renderGpaSimulator();
+          saveState();
+        });
+
+        var presetBtns = document.querySelectorAll('.gpa-preset-btn');
+        for (var p = 0; p < presetBtns.length; p++) {
+          presetBtns[p].addEventListener('click', function () {
+            appState.gpa.targetFutureGpa = parseFloat(this.getAttribute('data-preset-gpa'));
+            renderGpaSimulator();
+            saveState();
+          });
+        }
+
+        document.getElementById('retake-count-select').addEventListener('change', function (e) {
+          appState.gpa.retakeCount = parseInt(e.target.value, 10) || 0;
+          renderGpaSimulator();
+          saveState();
+        });
+
+        document.getElementById('add-course-row-btn').addEventListener('click', function () {
+          appState.gpa.courses.push({
+            id: 'c-' + Date.now(),
+            term: 'Upcoming Term',
+            name: 'CS Elective ' + (appState.gpa.courses.length + 1),
+            credits: 3,
+            grade: 3.67
+          });
+          renderGpaSimulator();
+          saveState();
+        });
+
+        document.getElementById('term-courses-list').addEventListener('input', function (e) {
+          var target = e.target;
+          if (!target.classList.contains('course-edit-input')) return;
+          var id = target.getAttribute('data-course-id');
+          var field = target.getAttribute('data-field');
+          for (var i = 0; i < appState.gpa.courses.length; i++) {
+            if (appState.gpa.courses[i].id === id) {
+              appState.gpa.courses[i][field] = field === 'name' ? target.value : parseFloat(target.value);
+              break;
+            }
+          }
+          renderGpaSimulator();
+          saveState();
+        });
+
+        document.getElementById('term-courses-list').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-remove-course]');
+          if (!btn) return;
+          var id = btn.getAttribute('data-remove-course');
+          appState.gpa.courses = appState.gpa.courses.filter(function (c) { return c.id !== id; });
+          renderGpaSimulator();
+          saveState();
+        });
+
+        // Earning Watchlist Events
+        document.getElementById('earning-category-filter').addEventListener('change', renderEarningPlatforms);
+        document.getElementById('earning-status-filter').addEventListener('change', renderEarningPlatforms);
+        document.getElementById('earning-search-input').addEventListener('input', renderEarningPlatforms);
+
+        document.getElementById('toggle-add-platform-btn').addEventListener('click', function () {
+          document.getElementById('add-platform-form').classList.toggle('hidden');
+        });
+        document.getElementById('cancel-add-platform-btn').addEventListener('click', function () {
+          document.getElementById('add-platform-form').classList.add('hidden');
+        });
+
+        document.getElementById('add-platform-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('new-plat-name').value.trim();
+          var url = document.getElementById('new-plat-url').value.trim();
+          var category = document.getElementById('new-plat-cat').value;
+          var focus = document.getElementById('new-plat-focus').value.trim() || 'Remote USD opportunity';
+          if (!name || !url) return;
+
+          appState.platforms.unshift({
+            id: 'plat-' + Date.now(),
+            name: name,
+            url: url,
+            category: category,
+            status: 'To Apply',
+            focus: focus,
+            notes: ''
+          });
+          e.target.reset();
+          document.getElementById('add-platform-form').classList.add('hidden');
+          renderEarningPlatforms();
+          saveState();
+          showToast('Added ' + name + ' to watchlist.');
+        });
+
+        document.getElementById('earning-platforms-grid').addEventListener('change', function (e) {
+          if (e.target.classList.contains('platform-status-select')) {
+            var id = e.target.getAttribute('data-platform-id');
+            for (var i = 0; i < appState.platforms.length; i++) {
+              if (appState.platforms[i].id === id) {
+                appState.platforms[i].status = e.target.value;
+                renderEarningPlatforms();
+                saveState();
+                showToast(appState.platforms[i].name + ' -> ' + appState.platforms[i].status);
+                break;
+              }
+            }
+          }
+        });
+
+        document.getElementById('earning-platforms-grid').addEventListener('input', function (e) {
+          if (e.target.classList.contains('platform-note-input')) {
+            var id = e.target.getAttribute('data-platform-note-id');
+            for (var i = 0; i < appState.platforms.length; i++) {
+              if (appState.platforms[i].id === id) {
+                appState.platforms[i].notes = e.target.value;
+                saveState(true);
+                break;
+              }
+            }
+          }
+        });
+
+        // Student Perks Events
+        document.getElementById('perks-checklist-grid').addEventListener('change', function (e) {
+          if (e.target.classList.contains('perk-checkbox')) {
+            var id = e.target.getAttribute('data-perk-id');
+            for (var i = 0; i < appState.perks.length; i++) {
+              if (appState.perks[i].id === id) {
+                appState.perks[i].completed = e.target.checked;
+                renderPerksChecklist();
+                saveState();
+                showToast((appState.perks[i].completed ? 'Claimed: ' : 'Unmarked: ') + appState.perks[i].title);
+                break;
+              }
+            }
+          }
+        });
+
+        // Tiered Scholarships Events
+        var tierBtns = document.querySelectorAll('.sch-tier-btn');
+        for (var tb = 0; tb < tierBtns.length; tb++) {
+          tierBtns[tb].addEventListener('click', function () {
+            activeScholarshipTierFilter = this.getAttribute('data-tier');
+            for (var j = 0; j < tierBtns.length; j++) {
+              tierBtns[j].className = 'sch-tier-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200';
+            }
+            this.className = 'sch-tier-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+            renderScholarships();
+          });
+        }
+
+        document.getElementById('scholarship-status-filter').addEventListener('change', renderScholarships);
+
+        document.getElementById('scholarships-grid').addEventListener('change', function (e) {
+          if (e.target.classList.contains('scholarship-status-select')) {
+            var id = e.target.getAttribute('data-scholarship-id');
+            for (var i = 0; i < appState.scholarships.length; i++) {
+              if (appState.scholarships[i].id === id) {
+                appState.scholarships[i].status = e.target.value;
+                renderScholarships();
+                saveState();
+                showToast(appState.scholarships[i].name + ' -> ' + appState.scholarships[i].status);
+                break;
+              }
+            }
+          }
+        });
+
+        document.getElementById('scholarships-grid').addEventListener('input', function (e) {
+          if (e.target.classList.contains('scholarship-note-input')) {
+            var id = e.target.getAttribute('data-scholarship-note-id');
+            for (var i = 0; i < appState.scholarships.length; i++) {
+              if (appState.scholarships[i].id === id) {
+                appState.scholarships[i].checklist = e.target.value;
+                saveState(true);
+                break;
+              }
+            }
+          }
+        });
+
+        // Export JSON
+        document.getElementById('export-json-btn').addEventListener('click', function () {
+          try {
+            var dataStr = JSON.stringify(appState, null, 2);
+            var blob = new Blob([dataStr], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            var dateStamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = 'qa-to-ai-launchpad-' + dateStamp + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('JSON backup exported.');
+          } catch (err) {
+            showToast('Failed to export JSON.', 'error');
+          }
+        });
+
+        // Import JSON
+        document.getElementById('import-json-input').addEventListener('change', function (e) {
+          var file = e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (event) {
+            try {
+              var imported = JSON.parse(event.target.result);
+              if (!imported || typeof imported !== 'object' || !imported.gpa) {
+                throw new Error('Invalid structure');
+              }
+              var base = cloneDefault();
+              appState = {
+                version: 2,
+                lastUpdated: new Date().toISOString(),
+                gpa: Object.assign({}, base.gpa, imported.gpa || {}),
+                platforms: Array.isArray(imported.platforms) && imported.platforms.length ? imported.platforms : base.platforms,
+                perks: Array.isArray(imported.perks) && imported.perks.length ? imported.perks : base.perks,
+                scholarships: Array.isArray(imported.scholarships) && imported.scholarships.length ? imported.scholarships : base.scholarships
+              };
+              currentCgpaInput.value = appState.gpa.currentCgpa;
+              completedCreditsInput.value = appState.gpa.completedCredits;
+              saveState();
+              renderAll();
+              showToast('Launchpad state restored from JSON!');
+            } catch (err) {
+              showToast('Invalid JSON backup file.', 'error');
+            } finally {
+              e.target.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Reset Modal
+        var resetModal = document.getElementById('reset-modal');
+        document.getElementById('open-reset-btn').addEventListener('click', function () {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', function () {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', function () {
+          appState = cloneDefault();
+          currentCgpaInput.value = appState.gpa.currentCgpa;
+          completedCreditsInput.value = appState.gpa.completedCredits;
+          saveState();
+          renderAll();
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          showToast('Launchpad reset to default values.');
+        });
+      }
+
+      function renderAll() {
+        tickCountdowns();
+        renderGpaSimulator();
+        renderEarningPlatforms();
+        renderPerksChecklist();
+        renderScholarships();
+        updateSummaryBadges();
+      }
+
+      // Initialize immediately on DOMContentLoaded
+      bindEvents();
+      renderAll();
+      setInterval(tickCountdowns, 1000);
+    });
+  </script>
+</body>
+</html>
